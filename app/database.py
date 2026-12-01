@@ -6,6 +6,19 @@ from app.config import settings
 
 _pool: Optional[asyncpg.Pool] = None
 
+# Schema PostgREST expects to exist even when no user schemas are exposed.
+# Creating it during init prevents the "schema \"pg_pgrst_no_exposed_schemas\"
+# does not exist" startup failure on fresh projects (issue #40617).
+POSTGREST_SCHEMA = "pg_pgrst_no_exposed_schemas"
+CREATE_POSTGREST_SCHEMA_SQL = (
+    f"CREATE SCHEMA IF NOT EXISTS {POSTGREST_SCHEMA}"
+)
+
+
+async def _ensure_postgrest_schema(conn: asyncpg.Connection) -> None:
+    """Create the PostgREST placeholder schema on a connection if missing."""
+    await conn.execute(CREATE_POSTGREST_SCHEMA_SQL)
+
 
 async def init_db() -> None:
     """Initialize the database connection pool."""
@@ -20,9 +33,7 @@ async def init_db() -> None:
     )
     # Ensure PostgREST schema exists to avoid missing schema errors
     async with _pool.acquire() as conn:
-        await conn.execute(
-            "CREATE SCHEMA IF NOT EXISTS pg_pgrst_no_exposed_schemas"
-        )
+        await _ensure_postgrest_schema(conn)
 
 
 async def close_db() -> None:
