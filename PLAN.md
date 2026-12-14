@@ -49,7 +49,7 @@ Tests: `tests/test_storage.py`
 
 ### postgrest-schema-init — Ensure pg_pgrst_no_exposed_schemas exists on project init (issue #40617)
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Fresh project initializes without schema missing errors

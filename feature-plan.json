@@ -58,7 +58,7 @@
     {
       "id": "postgrest-schema-init",
       "title": "Ensure pg_pgrst_no_exposed_schemas exists on project init (issue #40617)",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Fresh project initializes without schema missing errors"
       ],
