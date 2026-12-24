@@ -1,6 +1,6 @@
 # Orbit Engine 147 — Alan Vo
 
-Current version: `1.8.0`.
+Current version: `1.9.0`.
 
 > Work in progress. This checkpoint may be incomplete or fail tests. See PLAN.md and STATUS.md before use.
 
@@ -27,6 +27,7 @@ The API will be available at `http://localhost:8000`.
 
 - `GET /` - Application info
 - `GET /health` - Health check with database connectivity
+- `GET /status` - Application status with database pool state
 - `GET /storage/v1/render/image/public/{path}` - Serve public image assets (issue #37312)
 - `GET /storage/v1/object/public/{bucket}/{path}` - Serve public objects from bucket
 - `OPTIONS /storage/v1/{path}` - CORS preflight for storage assets
@@ -61,6 +62,7 @@ orbit-engine-147/
 - [x] Configuration via environment variables
 - [x] SMS OTP with newline support for WebOTP API (issue #6435)
 - [x] Storage assets with CORS fix for __cf_bm cookie rejection (issue #37312)
+- [x] Application status endpoint with pool state
 
 ## Planned Features
 
