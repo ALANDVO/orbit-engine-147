@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.database import init_db, close_db, get_connection
+from app.database import init_db, close_db, get_pool, get_connection
 from app.storage import router as storage_router
 
 
@@ -51,6 +51,42 @@ async def root() -> JSONResponse:
             "description": "The Postgres development platform"
         }
     )
+
+
+@app.get("/status")
+async def status() -> JSONResponse:
+    """Status endpoint with detailed application state."""
+    try:
+        pool = get_pool()
+        pool_initialized = pool is not None
+        if pool_initialized:
+            pool_size = pool.min_size
+            pool_max = pool.max_size
+        else:
+            pool_size = 0
+            pool_max = settings.database_pool_size
+        return JSONResponse(
+            content={
+                "name": settings.app_name,
+                "version": "0.1.0",
+                "description": "The Postgres development platform",
+                "pool_initialized": pool_initialized,
+                "pool_min_size": pool_size,
+                "pool_max_size": pool_max,
+            }
+        )
+    except RuntimeError:
+        # Pool not initialized yet; report known config state
+        return JSONResponse(
+            content={
+                "name": settings.app_name,
+                "version": "0.1.0",
+                "description": "The Postgres development platform",
+                "pool_initialized": False,
+                "pool_min_size": 0,
+                "pool_max_size": settings.database_pool_size,
+            }
+        )
 
 
 if __name__ == "__main__":
