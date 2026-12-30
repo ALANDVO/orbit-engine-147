@@ -48,14 +48,22 @@ class SmsOtpService:
         """Validate phone number format."""
         return bool(re.match(self.config.phone_regex, phone))
     
-    def render_sms(self, code: str, origin: str) -> str:
+    def render_sms(self, code: str, origin: str, phone: str = "") -> str:
         """Render SMS template with code and origin.
         
         Supports literal newlines in template for WebOTP API compliance.
-        The template uses {{code}} and {{origin}} placeholders.
+        The template uses {{code}}, {{origin}}, and optionally {{phone}} placeholders.
+        
+        Args:
+            code: The OTP code.
+            origin: The origin URL.
+            phone: The phone number (for {{phone}} placeholder).
         """
         # Replace placeholders - template may contain literal newlines
         rendered = self.config.template.replace("{{code}}", code).replace("{{origin}}", origin)
+        # Replace phone placeholder if present in template
+        if "{{phone}}" in self.config.template:
+            rendered = rendered.replace("{{phone}}", phone)
         return rendered
     
     def send_otp(self, phone: str, origin: str) -> Tuple[bool, Optional[str]]:

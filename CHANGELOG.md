@@ -1,8 +1,25 @@
 # Changelog
 
+## 1.10.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.9.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.9.1 — work-in-progress checkpoint
+
+### Added
+- SMS OTP `{{phone}}` placeholder support for custom template rendering
+- 2 new test cases for phone placeholder functionality
+
+### Changed
+- `app/auth.py`: Added `phone` parameter to `render_sms()` method, supporting `{{phone}}` placeholder in templates
+- `tests/test_auth.py`: Added `test_render_sms_with_phone_placeholder` and `test_render_sms_without_phone_placeholder_ignored`
+
+### Fixed
+- Phone placeholder is gracefully ignored when not present in template
 
 ## 1.8.1 — work-in-progress checkpoint
 
