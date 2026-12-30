@@ -95,6 +95,23 @@ class TestSmsOtpService:
         rendered = service.render_sms("123456", "example.com")
         assert rendered == "Code: 123456 from example.com"
     
+    
+    def test_render_sms_with_phone_placeholder(self):
+        """Test SMS rendering with phone placeholder."""
+        template = "Code: {{code}} from {{origin}}, phone: {{phone}}"
+        config = SmsOtpConfig(template=template)
+        service = SmsOtpService(config)
+        rendered = service.render_sms("123456", "example.com", "+15551234567")
+        assert rendered == "Code: 123456 from example.com, phone: +15551234567"
+        assert "+15551234567" in rendered
+
+    def test_render_sms_without_phone_placeholder_ignored(self):
+        """Test that phone placeholder is ignored when not in template."""
+        service = SmsOtpService()
+        rendered = service.render_sms("123456", "example.com", "+15551234567")
+        # phone is empty string default, should not affect output
+        assert "123456" in rendered
+        assert "example.com" in rendered
     def test_render_sms_multiline_template(self):
         """Test SMS rendering with multiline template."""
         template = "Your verification code:\n{{code}}\n\nDomain: {{origin}}"
@@ -103,7 +120,6 @@ class TestSmsOtpService:
         rendered = service.render_sms("123456", "example.com")
         assert rendered == "Your verification code:\n123456\n\nDomain: example.com"
         assert rendered.count("\n") == 3
-    
     def test_send_otp_valid_phone(self):
         """Test sending OTP to valid phone number."""
         service = SmsOtpService()
